@@ -1,0 +1,8 @@
+[
+  {"username": "admin01", "role": "admin", "enabled": true, "mfa_enabled": false, "days_since_login": 8},
+  {"username": "admin02", "role": "admin", "enabled": true, "mfa_enabled": true, "days_since_login": 12},
+  {"username": "oldadmin", "role": "admin", "enabled": false, "mfa_enabled": false, "days_since_login": 200},
+  {"username": "anna", "role": "user", "enabled": true, "mfa_enabled": true, "days_since_login": 4},
+  {"username": "erik", "role": "user", "enabled": true, "mfa_enabled": true, "days_since_login": 120},
+  {"username": "sara", "role": "user", "enabled": true, "mfa_enabled": false, "days_since_login": 2}
+]
