@@ -1,6 +1,6 @@
 [
-  {"username": "admin01", "role": "admin", "mfa_enabled": false},
-  {"username": "admin02", "role": "admin", "mfa_enabled": true},
-  {"username": "anna", "role": "user", "mfa_enabled": true},
-  {"username": "sara", "role": "user", "mfa_enabled": false}
+  {"username": "admin01", "role": "admin", "mfa_enabled": false, "days_since_login": 8},
+  {"username": "admin02", "role": "admin", "mfa_enabled": true, "days_since_login": 12},
+  {"username": "Chewbacca", "role": "user", "mfa_enabled": true, "days_since_login": 120},
+  {"username": "Kylo Ren", "role": "user", "mfa_enabled": false, "days_since_login": 2}
 ]

@@ -1,6 +1,7 @@
 import json
 
 USERS_FILE = "data/users.json"
+INACTIVE_DAYS = 90
 
 
 def load_users(file_path):
@@ -10,25 +11,47 @@ def load_users(file_path):
 
 
 def check_data(user):
-    """Stop the program if role or MFA has an invalid value."""
+    """Stop the program if a value is missing or invalid."""
     assert user.get("role") in ["admin", "user"], f"Invalid role: {user}"
     assert type(user.get("mfa_enabled")) is bool, f"Invalid MFA: {user}"
+    assert type(user.get("days_since_login")) is int, f"Invalid days: {user}"
 
 
-def find_admins_without_mfa(users):
-    """Return usernames of admins without MFA."""
+def get_severity(user):
+    """Return CRITICAL for admins and WARNING for other users."""
+    if user["role"] == "admin":
+        return "CRITICAL"
+    return "WARNING"
+
+
+def find_users_without_mfa(users):
+    """Return the users without MFA."""
     findings = []
     for user in users:
-        check_data(user)
-        if user["role"] == "admin" and not user["mfa_enabled"]:
-            findings.append(user["username"])
+        if not user["mfa_enabled"]:
+            findings.append(user)
+    return findings
+
+
+def find_inactive_users(users, days_limit):
+    """Return the users not logged in for days_limit days or more."""
+    findings = []
+    for user in users:
+        if user["days_since_login"] >= days_limit:
+            findings.append(user)
     return findings
 
 
 users = load_users(USERS_FILE)
-findings = find_admins_without_mfa(users)
+for user in users:
+    check_data(user)
 
-print("ADMIN MFA AUDIT")
-for username in findings:
-    print(f"WARNING: {username} has no MFA")
-print(f"Total findings: {len(findings)}")
+no_mfa = find_users_without_mfa(users)
+inactive = find_inactive_users(users, INACTIVE_DAYS)
+
+print("USER ACCOUNT AUDIT")
+for user in no_mfa:
+    print(f"{get_severity(user)}: {user['username']} has no MFA")
+for user in inactive:
+    print(f"{get_severity(user)}: {user['username']} is inactive")
+print(f"Total findings: {len(no_mfa) + len(inactive)}")
