@@ -1,4 +1,5 @@
 import json
+import sys
 
 USERS_FILE = "data/users.json"
 INACTIVE_DAYS = 90
@@ -42,7 +43,12 @@ def find_inactive_users(users, days_limit):
     return findings
 
 
-users = load_users(USERS_FILE)
+try:
+    users = load_users(USERS_FILE)
+except FileNotFoundError:
+    print(f"ERROR: {USERS_FILE} not found. No checks were run.")
+    sys.exit(1)
+
 for user in users:
     check_data(user)
 
