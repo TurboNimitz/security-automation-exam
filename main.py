@@ -11,11 +11,15 @@ def load_users(file_path):
         return json.load(file)
 
 
-def check_data(user):
-    """Stop the program if a value is missing or invalid."""
-    assert user.get("role") in ["admin", "user"], f"Invalid role: {user}"
-    assert type(user.get("mfa_enabled")) is bool, f"Invalid MFA: {user}"
-    assert type(user.get("days_since_login")) is int, f"Invalid days: {user}"
+def check_data(users):
+    """Stop the program if the list or a value is missing or invalid."""
+    assert type(users) is list and users, "No data found in JSON file"
+    for user in users:
+        assert user.get("username"), f"Invalid username: {user}"
+        assert user.get("role") in ["admin", "user"], f"Invalid role: {user}"
+        assert type(user.get("mfa_enabled")) is bool, f"Invalid MFA: {user}"
+        days = user.get("days_since_login")
+        assert type(days) is int and days >= 0, f"Invalid days: {user}"
 
 
 def get_severity(user):
@@ -45,12 +49,16 @@ def find_inactive_users(users, days_limit):
 
 try:
     users = load_users(USERS_FILE)
+    check_data(users)
 except FileNotFoundError:
     print(f"ERROR: {USERS_FILE} not found. No checks were run.")
     sys.exit(1)
-
-for user in users:
-    check_data(user)
+except ValueError:
+    print(f"ERROR: {USERS_FILE} is not valid JSON. No checks were run.")
+    sys.exit(1)
+except AssertionError as error:
+    print(f"ERROR: {error}. No checks were run.")
+    sys.exit(1)
 
 no_mfa = find_users_without_mfa(users)
 inactive = find_inactive_users(users, INACTIVE_DAYS)

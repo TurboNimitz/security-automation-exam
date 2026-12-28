@@ -41,7 +41,9 @@ När alla tester är godkända visas `All tests passed` sist i utskriften.
 
 ## Felhantering
 
-- Saknas `users.json` visas ett felmeddelande och inga kontroller körs.
+- Saknas `users.json` visas ett felmeddelande "ERROR: data/users.json is not valid JSON. No checks were run.".
+- Tom eller trasig fil lista i `users.json` visar ett felmeddelande "ERROR: No data found in JSON file. No checks were run.".
+- Fel i ett konto visar ett felmeddelande "ERROR: Invalid role: {...}. No checks were run.".
 - Är roll, MFA eller antal dagar ogiltigt stoppas programmet med ett
   `AssertionError` som visar vilken användare det gäller.
 
@@ -51,7 +53,7 @@ När alla tester är godkända visas `All tests passed` sist i utskriften.
 - Det ser inte om ett konto är avstängt.
 - Samma gräns på 90 dagar gäller för alla roller.
 
-## AI-använding
+## AI-användning
 
 AI har använts assisterande för följande delar:
 - Dela upp arbetet i faser där varje fas innehåller tydliga moment som jag själv bockat av.
