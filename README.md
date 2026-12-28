@@ -24,7 +24,6 @@ Fynd på en admin visas som `CRITICAL` och på en vanlig användare som `WARNING
 | `main.py` | Programmet |
 | `data/users.json` | Simulerade användare |
 | `test_security.py` | Automatiska tester |
-| `utvecklingslogg.md` | Anteckningar om arbetet |
 
 ## Köra programmet
 
@@ -41,11 +40,12 @@ När alla tester är godkända visas `All tests passed` sist i utskriften.
 
 ## Felhantering
 
-- Saknas `users.json` visas ett felmeddelande "ERROR: data/users.json is not valid JSON. No checks were run.".
-- Tom eller trasig fil lista i `users.json` visar ett felmeddelande "ERROR: No data found in JSON file. No checks were run.".
-- Fel i ett konto visar ett felmeddelande "ERROR: Invalid role: {...}. No checks were run.".
-- Är roll, MFA eller antal dagar ogiltigt stoppas programmet med ett
-  `AssertionError` som visar vilken användare det gäller.
+- Filen saknas: `ERROR: data/users.json not found.`
+- Filen är tom eller trasig: `ERROR: data/users.json is not valid JSON.`
+- Listan är tom: `ERROR: No data found in JSON file.`
+- Ett konto har ogiltiga värden: till exempel `ERROR: Invalid role: {...}.`
+
+Alla meddelanden slutar med `No checks were run.`
 
 ## Begränsningar
 
@@ -57,7 +57,7 @@ När alla tester är godkända visas `All tests passed` sist i utskriften.
 
 AI har använts assisterande för följande delar:
 - Dela upp arbetet i faser där varje fas innehåller tydliga moment som jag själv bockat av.
-- Muntligen byggt upp kod assisterande.
+- Muntligen byggt upp kodförslagen som provades och godkändes av mig.
 - Assisterande vid framtagning av tester.
 - Summerande av struktur för README filen.
 

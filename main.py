@@ -64,6 +64,8 @@ no_mfa = find_users_without_mfa(users)
 inactive = find_inactive_users(users, INACTIVE_DAYS)
 
 print("USER ACCOUNT AUDIT")
+print(f"Accounts checked: {len(users)}")
+print(f"Checks: MFA enabled, inactive {INACTIVE_DAYS} days or more")
 for user in no_mfa:
     print(f"{get_severity(user)}: {user['username']} has no MFA")
 for user in inactive:
