@@ -1,7 +1,9 @@
 import json
 import sys
+from datetime import datetime
 
 USERS_FILE = "data/users.json"
+LOG_FILE = "audit.log"
 INACTIVE_DAYS = 90
 
 
@@ -47,27 +49,53 @@ def find_inactive_users(users, days_limit):
     return findings
 
 
-try:
-    users = load_users(USERS_FILE)
-    check_data(users)
-except FileNotFoundError:
-    print(f"ERROR: {USERS_FILE} not found. No checks were run.")
-    sys.exit(1)
-except ValueError:
-    print(f"ERROR: {USERS_FILE} is not valid JSON. No checks were run.")
-    sys.exit(1)
-except AssertionError as error:
-    print(f"ERROR: {error}. No checks were run.")
+def write_log(severity, event, username=""):
+    """Add one event to the log file as a line of JSON."""
+    time = datetime.now().astimezone()
+    entry = {
+        "timestamp": time.isoformat(timespec="seconds"),
+        "severity": severity,
+        "event": event,
+        "username": username,
+    }
+    with open(LOG_FILE, "a", encoding="utf-8") as file:
+        file.write(json.dumps(entry) + "\n")
+
+
+def stop_audit(message):
+    """Print and log an error, then stop the program."""
+    print(f"ERROR: {message}. No checks were run.")
+    write_log("ERROR", "audit_failed")
     sys.exit(1)
 
-no_mfa = find_users_without_mfa(users)
-inactive = find_inactive_users(users, INACTIVE_DAYS)
 
-print("USER ACCOUNT AUDIT")
-print(f"Accounts checked: {len(users)}")
-print(f"Checks: MFA enabled, inactive {INACTIVE_DAYS} days or more")
-for user in no_mfa:
-    print(f"{get_severity(user)}: {user['username']} has no MFA")
-for user in inactive:
-    print(f"{get_severity(user)}: {user['username']} is inactive")
-print(f"Total findings: {len(no_mfa) + len(inactive)}")
+def main():
+    """Run the audit, print the result and write it to the log."""
+    try:
+        users = load_users(USERS_FILE)
+        check_data(users)
+    except FileNotFoundError:
+        stop_audit(f"{USERS_FILE} not found")
+    except ValueError:
+        stop_audit(f"{USERS_FILE} is not valid JSON")
+    except AssertionError as error:
+        stop_audit(error)
+
+    no_mfa = find_users_without_mfa(users)
+    inactive = find_inactive_users(users, INACTIVE_DAYS)
+
+    print("USER ACCOUNT AUDIT")
+    print(f"Accounts checked: {len(users)}")
+    print(f"Checks: MFA enabled, inactive {INACTIVE_DAYS} days or more")
+    for user in no_mfa:
+        print(f"{get_severity(user)}: {user['username']} has no MFA")
+        write_log(get_severity(user), "mfa_missing", user["username"])
+    for user in inactive:
+        print(f"{get_severity(user)}: {user['username']} is inactive")
+        write_log(get_severity(user), "account_inactive", user["username"])
+    print(f"Total findings: {len(no_mfa) + len(inactive)}")
+    write_log("INFO", "audit_completed")
+
+
+if __name__ == "__main__":
+    main()

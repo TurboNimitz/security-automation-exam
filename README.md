@@ -24,6 +24,7 @@ Fynd på en admin visas som `CRITICAL` och på en vanlig användare som `WARNING
 | `main.py` | Programmet |
 | `data/users.json` | Simulerade användare |
 | `test_security.py` | Automatiska tester |
+| `audit.log` | Loggfil, skapas när programmet körs |
 
 ## Köra programmet
 
@@ -47,11 +48,24 @@ När alla tester är godkända visas `All tests passed` sist i utskriften.
 
 Alla meddelanden slutar med `No checks were run.`
 
+## Loggfil
+
+Varje körning lägger till rader i `audit.log`, en händelse per rad i
+JSON-format, så att till exempel ett SIEM kan läsa filen.
+
+| Händelse | Betyder |
+|---|---|
+| `mfa_missing` | Kontot saknar MFA |
+| `account_inactive` | Kontot har inte använts på 90 dagar eller mer |
+| `audit_completed` | Granskningen är klar |
+| `audit_failed` | Granskningen kunde inte köras |
+
 ## Begränsningar
 
 - Programmet stannar vid det första felaktiga kontot.
 - Det ser inte om ett konto är avstängt.
 - Samma gräns på 90 dagar gäller för alla roller.
+- Loggfilen växer och bör roteras i drift.
 
 ## AI-användning
 
